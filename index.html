@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed-Starting Mix Calculator — Floret's Magic Mix</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#fffdf8; --ink:#2f2a24; --muted:#7a7268;
+    --line:#e2dcd1; --accent:#6d7f5b; --accent-dark:#4f5f40; --warm:#a8763e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 60px; background:var(--bg); color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  h1{font-size:26px;letter-spacing:.02em;margin:0 0 6px;font-weight:600}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--warm);margin:0 0 14px;font-weight:700}
+
+  .tabs{display:flex;gap:6px;margin-bottom:18px}
+  .tabs button{
+    flex:1;padding:10px 6px;border:1px solid var(--line);background:#fff;color:var(--muted);
+    border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .pane{display:none}
+  .pane.on{display:block}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin-top:6px}
+  input[type=number],select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:16px;color:var(--ink)
+  }
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:130px;margin-bottom:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chips button{
+    padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:20px;
+    font-size:13px;cursor:pointer;color:var(--ink)
+  }
+  .chips button:hover{border-color:var(--accent);color:var(--accent-dark)}
+
+  .summary{
+    background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;margin-bottom:18px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap
+  }
+  .summary .big{font-size:22px;font-weight:600}
+  .summary .sub{font-size:13px;opacity:.85}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:11px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  td.amt{font-weight:600;white-space:nowrap}
+  td.alt{color:var(--muted);font-size:13px}
+  tr:last-child td{border-bottom:none}
+  .group td{padding-top:18px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--warm);font-weight:700;border-bottom:none}
+  .notes{font-size:13px;color:var(--muted)}
+  .notes li{margin-bottom:7px}
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+  @media print{.tabs,.chips{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Seed-Starting Mix Calculator</h1>
+    <p>Scales Floret's Magic Seed-Starting Mix to whatever amount you need</p>
+  </header>
+
+  <div class="card">
+    <h2>How much do you need?</h2>
+    <div class="tabs">
+      <button data-tab="batch" class="on">Batches</button>
+      <button data-tab="volume">Total volume</button>
+      <button data-tab="trays">Trays / pots</button>
+    </div>
+
+    <div class="pane on" id="pane-batch">
+      <label for="batches">Number of full batches (1 batch ≈ 4.6 cu ft)</label>
+      <input type="number" id="batches" value="1" min="0" step="0.05">
+      <div class="chips">
+        <button data-batch="0.125">⅛</button>
+        <button data-batch="0.25">¼</button>
+        <button data-batch="0.5">½</button>
+        <button data-batch="1">1</button>
+        <button data-batch="2">2</button>
+        <button data-batch="4">4</button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-volume">
+      <div class="row">
+        <div>
+          <label for="volAmt">Finished mix needed</label>
+          <input type="number" id="volAmt" value="1" min="0" step="0.1">
+        </div>
+        <div>
+          <label for="volUnit">Unit</label>
+          <select id="volUnit">
+            <option value="0.0283168">liters</option>
+            <option value="0.0334201">quarts (US)</option>
+            <option value="0.133681">gallons (US)</option>
+            <option value="1" selected>cubic feet</option>
+            <option value="27">cubic yards</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-trays">
+      <div class="row">
+        <div>
+          <label for="trayType">Container type</label>
+          <select id="trayType">
+            <option value="0.2894">1020 flat, open (2½" deep)</option>
+            <option value="0.1418" selected>1020 flat, 72-cell insert</option>
+            <option value="0.1187">1020 flat, 128-cell insert</option>
+            <option value="0.2025">1020 flat, 50-cell insert</option>
+            <option value="0.2431">1020 flat, 6-cell jumbo inserts</option>
+            <option value="0.0046">2" soil block</option>
+            <option value="0.0116">3½" pot</option>
+            <option value="0.0191">4" pot</option>
+            <option value="0.0670">6" pot</option>
+            <option value="0.1337">1-gallon pot</option>
+          </select>
+        </div>
+        <div>
+          <label for="trayCount">How many</label>
+          <input type="number" id="trayCount" value="20" min="0" step="1">
+        </div>
+      </div>
+      <div>
+        <label for="waste">Extra for spillage &amp; settling</label>
+        <select id="waste">
+          <option value="0">0%</option>
+          <option value="0.1" selected>10%</option>
+          <option value="0.2">20%</option>
+        </select>
+        <div class="hint">Container volumes are approximate — cell inserts vary by brand.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div>
+      <div class="big" id="sumBatch">1 full batch</div>
+      <div class="sub" id="sumVol">≈ 4.6 cu ft · 34 gal · 129 L of finished mix</div>
+    </div>
+    <div style="text-align:right">
+      <div class="sub">fills about</div>
+      <div class="big" id="sumTrays">32 × 72-cell</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your recipe</h2>
+    <table>
+      <thead>
+        <tr><th style="width:42%">Ingredient</th><th style="width:29%">Amount</th><th style="width:29%">Also equals</th></tr>
+      </thead>
+      <tbody id="out"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Mixing notes</h2>
+    <ul class="notes">
+      <li>Moisten the base mix first — peat is hydrophobic when dry and mixes far better damp.</li>
+      <li>Blend the three meals together, then fold into the mix and compost in layers so the amendments distribute evenly.</li>
+      <li>This provides all the nutrition seedlings need for 6–8 weeks; no extra fertilizer required.</li>
+      <li>Store leftovers dry until you need them.</li>
+      <li>A white mold-like bloom on the surface is <em>Actinomycetes</em> — beneficial, not a problem.</li>
+      <li>For larger containers, swap the seed-starting mix for a coarser potting soil as the base.</li>
+      <li>Weights are rough estimates from typical bulk densities — use the volume measures as the source of truth.</li>
+    </ul>
+  </div>
+
+  <footer>Recipe: Floret's Magic Seed-Starting Mix · floretflowers.com · © Floret LLC</footer>
+</div>
+
+<script>
+// ---- Base recipe (1 batch) ----
+const CUP_CUFT = 14.4375 / 1728;      // 1 US cup = 14.4375 cu in
+const GAL_CUFT = 0.133680556;
+const BALE_CUFT = 3.8;                 // 1 bale Pro-Mix BX
+const COMPOST_CUFT = 5 * GAL_CUFT;     // 1 five-gallon bucket
+
+const BASE = {
+  mix:      BALE_CUFT,
+  compost:  COMPOST_CUFT,
+  bonemeal: 6,      // cups
+  kelp:     3,      // cups
+  blood:    2.25    // cups
+};
+const BATCH_CUFT = BASE.mix + BASE.compost +
+  (BASE.bonemeal + BASE.kelp + BASE.blood) * CUP_CUFT;
+
+// approx lb per cup (bulk density estimates)
+const LB_PER_CUP = { bonemeal:0.58, kelp:0.31, blood:0.39 };
+
+// ---- formatting helpers ----
+const EIGHTHS = ['','⅛','¼','⅜','½','⅝','¾','⅞'];
+
+function frac(n, denom = 8){
+  if (n <= 0) return '0';
+  const whole = Math.floor(n);
+  let e = Math.round((n - whole) * denom);
+  let w = whole, f = e;
+  if (f === denom){ w += 1; f = 0; }
+  const fs = denom === 8 ? EIGHTHS[f] : (f ? f + '/' + denom : '');
+  if (w && fs) return w + fs;
+  if (w) return String(w);
+  if (fs) return fs;
+  return '0';
+}
+
+function num(n, d = 2){
+  if (n === 0) return '0';
+  if (n < 0.01) return n.toFixed(3);
+  if (n < 1) return n.toFixed(2).replace(/0$/,'');
+  return (Math.round(n * Math.pow(10,d)) / Math.pow(10,d)).toString();
+}
+
+// cups -> friendly cups + tbsp + tsp
+function cupsText(cups){
+  if (cups <= 0) return '0';
+  if (cups >= 1){
+    const rounded = Math.round(cups * 8) / 8;
+    return frac(rounded) + ' cup' + (rounded > 1 ? 's' : '');
+  }
+  let tbsp = cups * 16;
+  if (tbsp >= 1){
+    const whole = Math.floor(tbsp);
+    const tsp = Math.round((tbsp - whole) * 3);
+    let s = (whole + (tsp === 3 ? 1 : 0)) + ' tbsp';
+    if (tsp > 0 && tsp < 3) s += ' + ' + tsp + ' tsp';
+    return s;
+  }
+  return num(cups * 48, 1) + ' tsp';
+}
+
+function volAlt(cuft){
+  const gal = cuft / GAL_CUFT;
+  const L = cuft * 28.3168;
+  if (gal < 1) return num(gal * 4, 1) + ' qt · ' + num(L, 1) + ' L';
+  return num(gal, 1) + ' gal · ' + num(L, 0) + ' L';
+}
+
+// ---- state ----
+let mode = 'batch';
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    mode = b.dataset.tab;
+    document.getElementById('pane-' + mode).classList.add('on');
+    render();
+  };
+});
+
+document.querySelectorAll('.chips button').forEach(b => {
+  b.onclick = () => { document.getElementById('batches').value = b.dataset.batch; render(); };
+});
+
+['batches','volAmt','volUnit','trayType','trayCount','waste']
+  .forEach(id => document.getElementById(id).addEventListener('input', render));
+
+function val(id){ const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+
+function scale(){
+  if (mode === 'batch') return val('batches');
+  if (mode === 'volume'){
+    const per = parseFloat(document.getElementById('volUnit').value);
+    return (val('volAmt') * per) / BATCH_CUFT;
+  }
+  const per = parseFloat(document.getElementById('trayType').value);
+  const waste = parseFloat(document.getElementById('waste').value);
+  return (val('trayCount') * per * (1 + waste)) / BATCH_CUFT;
+}
+
+function render(){
+  const s = scale();
+  const total = BATCH_CUFT * s;
+
+  // summary
+  document.getElementById('sumBatch').textContent =
+    s === 0 ? '—' : frac(Math.round(s * 16) / 16, 16) + (s === 1 ? ' full batch' : ' batches');
+  document.getElementById('sumVol').textContent =
+    s === 0 ? 'Enter an amount above' : '≈ ' + num(total) + ' cu ft · ' + volAlt(total);
+  document.getElementById('sumTrays').textContent =
+    s === 0 ? '—' : Math.floor(total / 0.1418) + ' × 72-cell';
+
+  const mixCuft = BASE.mix * s;
+  const compCuft = BASE.compost * s;
+
+  const rows = [
+    ['group', 'Base'],
+    ['row',
+      'Seed-starting mix<div class="hint">Pro-Mix BX or similar pro-grade</div>',
+      num(mixCuft) + ' cu ft',
+      num(mixCuft / BALE_CUFT) + ' bale · ' + volAlt(mixCuft)],
+    ['row',
+      'Finished screened compost<div class="hint">SeaCoast or any high-quality compost</div>',
+      num(compCuft / GAL_CUFT, 1) + ' gal',
+      num(compCuft / 5 / GAL_CUFT, 2) + ' × 5-gal bucket · ' + num(compCuft) + ' cu ft'],
+    ['group', 'Amendments'],
+    ['row', 'Bonemeal', cupsText(BASE.bonemeal * s), '≈ ' + num(BASE.bonemeal * s * LB_PER_CUP.bonemeal, 2) + ' lb'],
+    ['row', 'Kelp meal', cupsText(BASE.kelp * s), '≈ ' + num(BASE.kelp * s * LB_PER_CUP.kelp, 2) + ' lb'],
+    ['row', 'Blood meal', cupsText(BASE.blood * s), '≈ ' + num(BASE.blood * s * LB_PER_CUP.blood, 2) + ' lb']
+  ];
+
+  document.getElementById('out').innerHTML = s === 0
+    ? '<tr><td colspan="3" class="alt">Enter an amount above to see your recipe.</td></tr>'
+    : rows.map(r => r[0] === 'group'
+        ? `<tr class="group"><td colspan="3">${r[1]}</td></tr>`
+        : `<tr><td>${r[1]}</td><td class="amt">${r[2]}</td><td class="alt">${r[3]}</td></tr>`
+      ).join('');
+}
+
+render();
+</script>
+</body>
+</html>
